@@ -1,6 +1,9 @@
 v0.7.3 (unreleased):
 
 - Add support for Python 3.14 and drop end-of-life 3.9.
+- Fix parser functions containing '<' or '>' (like '{{#ifexpr: x <= 2 | ...}}')
+  not being parsed as templates, which could cause enclosing templates to be
+  lost.
 
 v0.7.2 (released July 1, 2025):
 

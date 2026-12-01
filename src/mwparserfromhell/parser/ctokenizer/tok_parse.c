@@ -2747,6 +2747,28 @@ Tokenizer_handle_end(Tokenizer *self, uint64_t context)
 }
 
 /*
+    Return whether the current template name has a top-level colon, as in
+    parser functions like {{#ifexpr: ...}}.
+*/
+static int
+Tokenizer_template_name_has_colon(Tokenizer *self)
+{
+    Py_ssize_t i;
+    Py_UCS4 c;
+
+    for (i = self->topstack->ident.head; i < self->head; i++) {
+        c = PyUnicode_READ(self->text.kind, self->text.data, i);
+        if (c == ':') {
+            return 1;
+        }
+        if (c == '{') {
+            return 0;
+        }
+    }
+    return 0;
+}
+
+/*
     Make sure we are not trying to write an invalid character. Return 0 if
     everything is safe, or -1 if the route must be failed.
 */
@@ -2783,6 +2805,10 @@ Tokenizer_verify_safe(Tokenizer *self, uint64_t context, Py_UCS4 data)
         }
         if (data == '}' || (data == '<' && Tokenizer_read(self, 1) == '!')) {
             self->topstack->context |= LC_FAIL_NEXT;
+            return 0;
+        }
+        if ((data == '<' || data == '>') &&
+            Tokenizer_template_name_has_colon(self)) {
             return 0;
         }
         if (data == '[' || data == ']' || data == '<' || data == '>') {

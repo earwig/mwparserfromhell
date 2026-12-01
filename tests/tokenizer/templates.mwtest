@@ -54,6 +54,27 @@ output: [TemplateOpen(), Text(text=","), TemplateParamSeparator(), TemplateParam
 
 ---
 
+name:   parser_function_less_equals
+label:  parser function with <= in its first argument
+input:  "{{#ifexpr: 1 <= 2 | y}}"
+output: [TemplateOpen(), Text(text="#ifexpr: 1 <= 2 "), TemplateParamSeparator(), Text(text=" y"), TemplateClose()]
+
+---
+
+name:   parser_function_less_equals_nested
+label:  parser function with <= nested in templates (issue: outer template lost)
+input:  "{{a|b={{s|{{#ifexpr: {{X}} <= 2 | {{Y}} | {{Z}} }}|02}}}}"
+output: [TemplateOpen(), Text(text="a"), TemplateParamSeparator(), Text(text="b"), TemplateParamEquals(), TemplateOpen(), Text(text="s"), TemplateParamSeparator(), TemplateOpen(), Text(text="#ifexpr: "), TemplateOpen(), Text(text="X"), TemplateClose(), Text(text=" <= 2 "), TemplateParamSeparator(), Text(text=" "), TemplateOpen(), Text(text="Y"), TemplateClose(), Text(text=" "), TemplateParamSeparator(), Text(text=" "), TemplateOpen(), Text(text="Z"), TemplateClose(), Text(text=" "), TemplateClose(), TemplateParamSeparator(), Text(text="02"), TemplateClose(), TemplateClose()]
+
+---
+
+name:   parser_function_greater_equals
+label:  parser function with >= in its first argument
+input:  "{{#ifexpr: 1 >= 2 | y}}"
+output: [TemplateOpen(), Text(text="#ifexpr: 1 >= 2 "), TemplateParamSeparator(), Text(text=" y"), TemplateClose()]
+
+---
+
 name:   nested_unnamed_param
 label:  nested template as an unnamed parameter
 input:  "{{foo|{{bar}}}}"
