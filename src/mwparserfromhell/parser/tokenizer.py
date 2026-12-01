@@ -1341,6 +1341,20 @@ class Tokenizer:
             self._fail_route()
         return self._pop()
 
+    def _template_name_has_colon(self):
+        """Return whether the current template name has a top-level colon.
+
+        This is the case for parser functions like ``{{#ifexpr: ...}}``, where
+        the text after the colon is really an argument and may contain
+        characters (like ``<`` or ``>``) that are invalid in page titles.
+        """
+        for segment in self._text[self._stack_ident[0] : self._head]:
+            if segment == ":":
+                return True
+            if segment == "{":
+                return False
+        return False
+
     def _verify_safe(self, this):
         """Make sure we are not trying to write an invalid character."""
         context = self._context
@@ -1365,6 +1379,8 @@ class Tokenizer:
                 return True
             if this == "}" or (this == "<" and self._read(1) == "!"):
                 self._context |= contexts.FAIL_NEXT
+                return True
+            if this in ("<", ">") and self._template_name_has_colon():
                 return True
             if this in ("[", "]", "<", ">"):
                 return False
