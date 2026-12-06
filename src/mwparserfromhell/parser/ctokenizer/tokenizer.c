@@ -277,6 +277,9 @@ PyInit__tokenizer(void)
     if (!module) {
         return NULL;
     }
+#ifdef Py_GIL_DISABLED
+    PyUnstable_Module_SetGIL(module, Py_MOD_GIL_NOT_USED);
+#endif
     Py_INCREF(&TokenizerType);
     PyModule_AddObject(module, "CTokenizer", (PyObject *) &TokenizerType);
     Py_INCREF(Py_True);

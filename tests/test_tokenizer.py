@@ -23,6 +23,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import sysconfig
 import textwrap
 from collections.abc import Generator
 from dataclasses import dataclass
@@ -174,5 +175,36 @@ def test_entity_does_not_corrupt_heap():
     )
     assert result.returncode == 0, (
         "C tokenizer triggered allocator mismatch under PYTHONMALLOC=debug:\n"
+        f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+    )
+
+
+@pytest.mark.skipif(CTokenizer is None, reason="CTokenizer not available")
+@pytest.mark.skipif(
+    not sysconfig.get_config_var("Py_GIL_DISABLED"),
+    reason="requires a free-threaded build",
+)
+def test_import_keeps_gil_disabled():
+    """On free-threaded builds, importing the C tokenizer must not turn the
+    GIL back on for the whole process.
+
+    Run in a subprocess because the GIL state is process-wide and another
+    extension imported by the test run could already have enabled it.
+    """
+    program = textwrap.dedent(
+        """
+        import sys
+        import mwparserfromhell
+        from mwparserfromhell.parser._tokenizer import CTokenizer
+        assert isinstance(mwparserfromhell.parser.Parser()._tokenizer, CTokenizer)
+        assert not sys._is_gil_enabled(), "importing the C tokenizer enabled the GIL"
+        """
+    )
+    env = {key: value for key, value in os.environ.items() if key != "PYTHON_GIL"}
+    result = subprocess.run(
+        [sys.executable, "-c", program], env=env, capture_output=True, text=True
+    )
+    assert result.returncode == 0, (
+        "C tokenizer re-enabled the GIL on a free-threaded build:\n"
         f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
     )
