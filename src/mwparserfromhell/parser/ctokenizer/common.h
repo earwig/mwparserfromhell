@@ -38,6 +38,12 @@ SOFTWARE.
 #    define uint64_t unsigned PY_LONG_LONG
 #endif
 
+/* Critical sections are no-ops with the GIL and were added in Python 3.13. */
+#ifndef Py_BEGIN_CRITICAL_SECTION
+#    define Py_BEGIN_CRITICAL_SECTION(op) {
+#    define Py_END_CRITICAL_SECTION()     }
+#endif
+
 #define malloc  PyObject_Malloc // XXX: yuck
 #define calloc  PyObject_Calloc
 #define realloc PyObject_Realloc
@@ -115,4 +121,5 @@ typedef struct {
     uint64_t route_context; /* context when the last BadRoute was triggered */
     avl_tree *bad_routes;   /* stack idents for routes known to fail */
     int skip_style_tags;    /* temp fix for the sometimes broken tag parser */
+    int busy;               /* whether a tokenize() call is in progress */
 } Tokenizer;

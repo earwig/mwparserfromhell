@@ -25,6 +25,7 @@ import subprocess
 import sys
 import sysconfig
 import textwrap
+import threading
 from collections.abc import Generator
 from dataclasses import dataclass
 
@@ -206,5 +207,77 @@ def test_import_keeps_gil_disabled():
     )
     assert result.returncode == 0, (
         "C tokenizer re-enabled the GIL on a free-threaded build:\n"
+        f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+    )
+
+
+@pytest.mark.skipif(CTokenizer is None, reason="CTokenizer not available")
+def test_ctokenizer_can_be_handed_to_another_thread():
+    """Using one CTokenizer from different threads, one after another, is fine."""
+    tokenizer = CTokenizer()
+    text = "[[a|b]] {{c|d=e}}"
+    expected = tokenizer.tokenize(text)
+    results = []
+    worker = threading.Thread(target=lambda: results.append(tokenizer.tokenize(text)))
+    worker.start()
+    worker.join()
+    assert results == [expected]
+    assert tokenizer.tokenize(text) == expected
+
+
+@pytest.mark.skipif(CTokenizer is None, reason="CTokenizer not available")
+@pytest.mark.skipif(
+    not sysconfig.get_config_var("Py_GIL_DISABLED"),
+    reason="requires a free-threaded build",
+)
+def test_ctokenizer_refuses_concurrent_use():
+    """A CTokenizer used by two threads at once must raise rather than corrupt
+    its parse state.
+
+    Run in a subprocess because unguarded concurrent use can crash the
+    interpreter.
+    """
+    program = textwrap.dedent(
+        """
+        import threading
+        from mwparserfromhell.parser._tokenizer import CTokenizer
+
+        text = "[[a|b]] {{c|d=e}} ''f'' <ref>g</ref> " * 4000
+        expected = CTokenizer().tokenize(text)
+        shared = CTokenizer()
+        barrier = threading.Barrier(4)
+        lock = threading.Lock()
+        outcomes = []
+
+        def run():
+            barrier.wait()
+            for _ in range(5):
+                try:
+                    outcome = shared.tokenize(text) == expected
+                except RuntimeError as exc:
+                    outcome = str(exc)
+                with lock:
+                    outcomes.append(outcome)
+
+        threads = [threading.Thread(target=run) for _ in range(4)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        refused = [item for item in outcomes if isinstance(item, str)]
+        assert refused, "no concurrent call was refused"
+        assert all("already in use" in item for item in refused), refused
+        assert all(item is True for item in outcomes if not isinstance(item, str)), (
+            "a shared tokenizer returned wrong tokens"
+        )
+        assert shared.tokenize(text) == expected
+        """
+    )
+    env = {key: value for key, value in os.environ.items() if key != "PYTHON_GIL"}
+    result = subprocess.run(
+        [sys.executable, "-c", program], env=env, capture_output=True, text=True
+    )
+    assert result.returncode == 0, (
+        "concurrent use of one CTokenizer was not refused:\n"
         f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
     )

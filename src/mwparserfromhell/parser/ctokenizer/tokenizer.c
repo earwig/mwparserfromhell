@@ -127,7 +127,7 @@ load_tokenizer_text(TokenizerInput *text, PyObject *input)
     Build a list of tokens from a string of wikicode and return it.
 */
 static PyObject *
-Tokenizer_tokenize(Tokenizer *self, PyObject *args)
+tokenize_input(Tokenizer *self, PyObject *args)
 {
     PyObject *input, *tokens;
     unsigned long long context = 0;
@@ -180,6 +180,36 @@ Tokenizer_tokenize(Tokenizer *self, PyObject *args)
         }
         return NULL;
     }
+    return tokens;
+}
+
+/*
+    Tokenize, refusing to run while another call is using this tokenizer.
+
+    All parse state lives in the tokenizer, so two threads tokenizing with one
+    instance at the same time would corrupt it. Using an instance from different
+    threads one after another is fine.
+*/
+static PyObject *
+Tokenizer_tokenize(Tokenizer *self, PyObject *args)
+{
+    PyObject *tokens;
+    int busy;
+
+    Py_BEGIN_CRITICAL_SECTION(self);
+    busy = self->busy;
+    self->busy = 1;
+    Py_END_CRITICAL_SECTION();
+    if (busy) {
+        PyErr_SetString(PyExc_RuntimeError,
+                        "CTokenizer is already in use by another thread; "
+                        "create a separate tokenizer for each thread");
+        return NULL;
+    }
+    tokens = tokenize_input(self, args);
+    Py_BEGIN_CRITICAL_SECTION(self);
+    self->busy = 0;
+    Py_END_CRITICAL_SECTION();
     return tokens;
 }
 
