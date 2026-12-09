@@ -158,7 +158,7 @@ def test_other_magics():
 
     out = []
     for ch in str1:
-        out.append(ch)
+        out.append(ch)  # noqa
     assert expected == out
 
     out = []

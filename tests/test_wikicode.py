@@ -595,10 +595,10 @@ def test_get_sections():
         matches=r".*?a.*?"
     )
     assert [p4_IIIA1a, p4_IIIA2ai1] == page4.get_sections(
-        matches=r".*?a.*?", flags=re.U
+        matches=r".*?a.*?", flags=re.UNICODE
     )
     assert ["\nMore text.\n", "\nAn invalid section!"] == page4.get_sections(
-        matches=r".*?a.*?", flags=re.U, include_headings=False
+        matches=r".*?a.*?", flags=re.UNICODE, include_headings=False
     )
 
     sections = page2.get_sections(include_headings=False)

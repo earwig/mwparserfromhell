@@ -40,12 +40,12 @@ except PackageNotFoundError:
 __all__ = [
     "definitions",
     "nodes",
+    "parse",
     "parser",
     "smart_list",
     "string_mixin",
     "utils",
     "wikicode",
-    "parse",
 ]
 
 from . import definitions, nodes, parser, smart_list, string_mixin, utils, wikicode

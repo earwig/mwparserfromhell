@@ -81,7 +81,7 @@ WikilinkSeparator = make("WikilinkSeparator")  # |
 WikilinkClose = make("WikilinkClose")  # ]]
 
 ExternalLinkOpen = make("ExternalLinkOpen")  # [
-ExternalLinkSeparator = make("ExternalLinkSeparator")  #
+ExternalLinkSeparator = make("ExternalLinkSeparator")  # ' '
 ExternalLinkClose = make("ExternalLinkClose")  # ]
 
 HTMLEntityStart = make("HTMLEntityStart")  # &

@@ -24,7 +24,7 @@ import html.entities
 import math
 import re
 from enum import Enum
-from typing import Literal, cast, overload
+from typing import ClassVar, Literal, cast, overload
 
 from ..definitions import (
     get_html_tag,
@@ -79,7 +79,7 @@ class Tokenizer:
     """Creates a list of tokens from a string of wikicode."""
 
     USES_C = False
-    MARKERS: list[str | Sentinel] = [
+    MARKERS: ClassVar[list[str | Sentinel]] = [
         "{",
         "}",
         "[",
@@ -642,7 +642,7 @@ class Tokenizer:
         while self._read() == "=":
             best += 1
             self._head += 1
-        current = int(math.log(self._context / contexts.HEADING_LEVEL_1, 2)) + 1
+        current = int(math.log2(self._context / contexts.HEADING_LEVEL_1)) + 1
         level = min(current, min(best, 6))
 
         try:  # Try to check for a heading closure after this one
@@ -682,7 +682,7 @@ class Tokenizer:
         valid = "0123456789abcdefABCDEF" if hexadecimal else "0123456789"
         if not numeric and not hexadecimal:
             valid += "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-        if not all([char in valid for char in this]):
+        if not all(char in valid for char in this):
             self._fail_route()
 
         self._head += 1
@@ -837,10 +837,13 @@ class Tokenizer:
                             self._head -= 1
                             return
                         continue
-                elif data.context & data.CX_QUOTED:
-                    if chunk == data.quoter and not escaped:
-                        data.context |= data.CX_NOTE_SPACE
-                        continue
+                elif (
+                    data.context & data.CX_QUOTED
+                    and chunk == data.quoter
+                    and not escaped
+                ):
+                    data.context |= data.CX_NOTE_SPACE
+                    continue
             self._handle_tag_text(chunk)
 
     def _handle_tag_close_open(self, data, token):
@@ -974,7 +977,8 @@ class Tokenizer:
         reset = self._head + 1
         self._head += 2
         try:
-            assert (this := self._read()) is not END
+            this = self._read()
+            assert this is not END
             if not is_single_only(self.tag_splitter.split(this)[0]):
                 raise BadRoute()
             tag = self._really_parse_tag()
@@ -1331,9 +1335,8 @@ class Tokenizer:
     def _handle_end(self):
         """Handle the end of the stream of wikitext."""
         if self._context & contexts.FAIL:
-            if self._context & contexts.TAG_BODY:
-                if is_single(self._stack[1].text):
-                    return self._handle_single_tag_end()
+            if self._context & contexts.TAG_BODY and is_single(self._stack[1].text):
+                return self._handle_single_tag_end()
             if self._context & contexts.TABLE_CELL_OPEN:
                 self._pop()
             if self._context & contexts.DOUBLE:
@@ -1409,11 +1412,10 @@ class Tokenizer:
             self._push(context)
         while True:
             this = self._read()
-            if self._context & contexts.UNSAFE:
-                if not self._verify_safe(this):
-                    if self._context & contexts.DOUBLE:
-                        self._pop()
-                    self._fail_route()
+            if self._context & contexts.UNSAFE and not self._verify_safe(this):
+                if self._context & contexts.DOUBLE:
+                    self._pop()
+                self._fail_route()
             if this not in self.MARKERS:
                 self._emit_text(this)
                 self._head += 1

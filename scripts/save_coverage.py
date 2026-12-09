@@ -14,5 +14,5 @@ try:
         )
         os.makedirs("/output", exist_ok=True)
         Path(f"/output/.coverage.{uuid.uuid4().hex}.lcov").write_text(coverage)
-except Exception:
+except Exception:  # noqa
     traceback.print_exc()

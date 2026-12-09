@@ -76,7 +76,7 @@ def _load_tests(file_path, filename, text) -> Generator[_TestCase]:
                 raw = line[len("output:") :].strip()
                 try:
                     output = eval(raw, dict(vars(tokens)))
-                except Exception as err:
+                except Exception as err:  # noqa
                     raise _TestParseError(
                         f"Could not parse a test in {file_path!r}:\n\t{err}\n\n"
                         f"Raw test:\n{test}"
@@ -172,7 +172,11 @@ def test_entity_does_not_corrupt_heap():
     )
     env = {**os.environ, "PYTHONMALLOC": "debug"}
     result = subprocess.run(
-        [sys.executable, "-c", program], env=env, capture_output=True, text=True
+        [sys.executable, "-c", program],
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
     )
     assert result.returncode == 0, (
         "C tokenizer triggered allocator mismatch under PYTHONMALLOC=debug:\n"
@@ -203,7 +207,11 @@ def test_import_keeps_gil_disabled():
     )
     env = {key: value for key, value in os.environ.items() if key != "PYTHON_GIL"}
     result = subprocess.run(
-        [sys.executable, "-c", program], env=env, capture_output=True, text=True
+        [sys.executable, "-c", program],
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
     )
     assert result.returncode == 0, (
         "C tokenizer re-enabled the GIL on a free-threaded build:\n"
@@ -214,6 +222,7 @@ def test_import_keeps_gil_disabled():
 @pytest.mark.skipif(CTokenizer is None, reason="CTokenizer not available")
 def test_ctokenizer_can_be_handed_to_another_thread():
     """Using one CTokenizer from different threads, one after another, is fine."""
+    assert CTokenizer is not None
     tokenizer = CTokenizer()
     text = "[[a|b]] {{c|d=e}}"
     expected = tokenizer.tokenize(text)
@@ -275,7 +284,11 @@ def test_ctokenizer_refuses_concurrent_use():
     )
     env = {key: value for key, value in os.environ.items() if key != "PYTHON_GIL"}
     result = subprocess.run(
-        [sys.executable, "-c", program], env=env, capture_output=True, text=True
+        [sys.executable, "-c", program],
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
     )
     assert result.returncode == 0, (
         "concurrent use of one CTokenizer was not refused:\n"

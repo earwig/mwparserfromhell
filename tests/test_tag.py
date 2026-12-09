@@ -404,12 +404,7 @@ def test_add():
     assert_wikicode_equal(
         wrap([Template(wraptext("foobar"))]), node.attributes[5].value
     )
-    assert (
-        "".join(
-            ("<ref", attr1, attr2, attr3, attr4, attr5, attr6, attr7, ">cite</ref>")
-        )
-        == node
-    )
+    assert f"<ref{attr1}{attr2}{attr3}{attr4}{attr5}{attr6}{attr7}>cite</ref>" == node
     with pytest.raises(ValueError):
         node.add("name", "foo", quotes="bar")
     with pytest.raises(ValueError):

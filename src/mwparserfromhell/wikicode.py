@@ -402,8 +402,8 @@ class Wikicode(StringMixIn):
             for node in code.nodes:
                 if node is needle:
                     return []
-                for code in node.__children__():
-                    ancestors = _get_ancestors(code, needle)
+                for child in node.__children__():
+                    ancestors = _get_ancestors(child, needle)
                     if ancestors is not None:
                         return [node] + ancestors
             return None
@@ -411,7 +411,7 @@ class Wikicode(StringMixIn):
         if isinstance(obj, Wikicode):
             obj = obj.get(0)
         elif not isinstance(obj, Node):
-            raise ValueError(obj)
+            raise TypeError(obj)
 
         ancestors = _get_ancestors(self, obj)
         if ancestors is None:

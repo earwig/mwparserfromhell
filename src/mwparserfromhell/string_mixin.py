@@ -72,10 +72,10 @@ class StringMixIn:
     def __le__(self, other: str | StringMixIn) -> bool:
         return str(self) <= other
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         return str(self) == other
 
-    def __ne__(self, other: Any) -> bool:
+    def __ne__(self, other: object) -> bool:
         return str(self) != other
 
     def __gt__(self, other: str | StringMixIn) -> bool:

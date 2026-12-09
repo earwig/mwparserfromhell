@@ -37,7 +37,7 @@ except ImportError:
     CTokenizer = None
     use_c = False
 
-__all__ = ["use_c", "Parser", "ParserError"]
+__all__ = ["Parser", "ParserError", "use_c"]
 
 
 class Parser:

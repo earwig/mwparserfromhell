@@ -225,7 +225,7 @@ def describe(context):
     for name, value in globals().items():
         if not isinstance(value, int) or name.startswith("GL_"):
             continue
-        if bin(value).count("1") != 1:
+        if value.bit_count() != 1:
             continue  # Hacky way to skip aggregate contexts
         if context & value:
             flags.append((name, value))

@@ -173,7 +173,7 @@ def _test_other_magic_methods(builder):
 
     out = []
     for obj in list1:
-        out.append(obj)
+        out.append(obj)  # noqa
     assert [0, 1, 2, 3, "one", "two"] == out
 
     out = []
@@ -447,7 +447,7 @@ def test_pickling(protocol: int):
 
     child = parent[1:3]
     assert len(parent._children) == 1
-    assert list(parent._children.values())[0][0]() is child
+    assert list(parent._children.values())[0][0]() is child  # noqa
     enc = pickle.dumps(parent, protocol=protocol)
     parent2 = pickle.loads(enc)
     assert parent2 == parent
@@ -459,4 +459,4 @@ def test_pickling(protocol: int):
     assert child2._parent == parent
     assert child2._parent is not parent
     assert len(child2._parent._children) == 1
-    assert list(child2._parent._children.values())[0][0]() is child2
+    assert list(child2._parent._children.values())[0][0]() is child2  # noqa

@@ -7,7 +7,11 @@ v0.7.3
 Unreleased
 (`changes <https://github.com/earwig/mwparserfromhell/compare/v0.7.2...main>`__):
 
-- Add support for Python 3.14 and drop end-of-life 3.9.
+- Add support for Python 3.14 and 3.15.
+- Drop support for end-of-life Python 3.9 and 3.10.
+- Allow the C tokenizer to run without the GIL on free-threaded Python builds.
+  (`#343 <https://github.com/earwig/mwparserfromhell/issues/343>`_,
+  `#376 <https://github.com/earwig/mwparserfromhell/pull/376>`_)
 
 v0.7.2
 ------

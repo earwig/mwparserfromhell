@@ -116,8 +116,7 @@ class MemoryTest:
         """Run the memory test suite."""
         width = 1
         for name, _ in self._tests:
-            if len(name) > width:
-                width = len(name)
+            width = max(width, len(name))
 
         tmpl = "{0}[{1:03}/{2}]{3} {4}: "
         for i, (name, text) in enumerate(self._tests, 1):
