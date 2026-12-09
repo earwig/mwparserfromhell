@@ -1,14 +1,18 @@
 name: Build
 on: [push, pull_request]
+permissions:
+  contents: read
 
 jobs:
   pre-commit:
     name: Run pre-commit hooks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version-file: pyproject.toml
 
@@ -36,12 +40,13 @@ jobs:
             runs-on: macos-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Build wheels
-        uses: pypa/cibuildwheel@v3.4.0
+        uses: pypa/cibuildwheel@v4.3.5
 
       - uses: actions/upload-artifact@v7
         with:
@@ -58,7 +63,7 @@ jobs:
 
       - name: Upload to Coveralls
         if: matrix.os == 'linux-intel'
-        uses: coverallsapp/github-action@v2
+        uses: coverallsapp/github-action@v2.3.8
         with:
           files: ${{ steps.get-coverage-files.outputs.files }}
 
@@ -66,9 +71,10 @@ jobs:
     name: Build source distribution
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Build sdist
         run: pipx run build --sdist
