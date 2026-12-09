@@ -1,4 +1,4 @@
-v0.7.3 (unreleased):
+v0.7.3 (released December 8, 2026):
 
 - Add support for Python 3.14 and 3.15.
 - Drop support for end-of-life Python 3.9 and 3.10.

@@ -4,8 +4,8 @@ Changelog
 v0.7.3
 ------
 
-Unreleased
-(`changes <https://github.com/earwig/mwparserfromhell/compare/v0.7.2...main>`__):
+`Released December 8, 2026 <https://github.com/earwig/mwparserfromhell/tree/v0.7.3>`_
+(`changes <https://github.com/earwig/mwparserfromhell/compare/v0.7.2...v0.7.3>`__):
 
 - Add support for Python 3.14 and 3.15.
 - Drop support for end-of-life Python 3.9 and 3.10.
