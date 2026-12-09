@@ -1,6 +1,14 @@
 Changelog
 =========
 
+v0.7.4
+------
+
+Unreleased
+(`changes <https://github.com/earwig/mwparserfromhell/compare/v0.7.3...main>`__):
+
+- ...
+
 v0.7.3
 ------
 

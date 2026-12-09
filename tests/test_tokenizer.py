@@ -121,18 +121,21 @@ def build():
             yield from _load_tests(fullname, name, text)
 
 
+_ALL_TESTS = list(build())
+
+
 @pytest.mark.parametrize(
     "tokenizer",
-    filter(None, (CTokenizer, PyTokenizer)),
+    [tok for tok in [CTokenizer, PyTokenizer] if tok is not None],
     ids=lambda t: "CTokenizer" if t.USES_C else "PyTokenizer",
 )
-@pytest.mark.parametrize("test_case", build(), ids=lambda test_case: test_case.name)
+@pytest.mark.parametrize("test_case", _ALL_TESTS, ids=lambda test_case: test_case.name)
 def test_tokenizer(tokenizer, test_case: _TestCase):
     actual = tokenizer().tokenize(test_case.input)
     assert test_case.output == actual
 
 
-@pytest.mark.parametrize("test_case", build(), ids=lambda test_case: test_case.name)
+@pytest.mark.parametrize("test_case", _ALL_TESTS, ids=lambda test_case: test_case.name)
 def test_roundtrip(test_case: _TestCase):
     actual = str(Builder().build(test_case.output[:]))
     assert test_case.input == actual

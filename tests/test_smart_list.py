@@ -438,7 +438,7 @@ def test_influence():
     assert 0 == len(parent._children)
 
 
-@pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+@pytest.mark.parametrize("protocol", list(range(pickle.HIGHEST_PROTOCOL + 1)))
 def test_pickling(protocol: int):
     """test SmartList objects behave properly when pickling"""
     parent = SmartList([0, 1, 2, 3, 4, 5])

@@ -65,7 +65,7 @@ def test_nodes():
         code.__setattr__("nodes", object)
 
 
-@pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+@pytest.mark.parametrize("protocol", list(range(pickle.HIGHEST_PROTOCOL + 1)))
 def test_pickling(protocol: int):
     """test Wikicode objects can be pickled"""
     code = parse("Have a {{template}} and a [[page|link]]")
