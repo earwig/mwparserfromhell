@@ -4,6 +4,7 @@ v0.7.3 (unreleased):
 - Drop support for end-of-life Python 3.9 and 3.10.
 - Allow the C tokenizer to run without the GIL on free-threaded Python builds.
   (#343, #376)
+- Fix C tokenizer bugs. (#352, #356, #360, #361)
 
 v0.7.2 (released July 1, 2025):
 

@@ -12,6 +12,11 @@ Unreleased
 - Allow the C tokenizer to run without the GIL on free-threaded Python builds.
   (`#343 <https://github.com/earwig/mwparserfromhell/issues/343>`_,
   `#376 <https://github.com/earwig/mwparserfromhell/pull/376>`_)
+- Fix C tokenizer bugs.
+  (`#352 <https://github.com/earwig/mwparserfromhell/issues/352>`_,
+  `#356 <https://github.com/earwig/mwparserfromhell/pull/356>`_,
+  `#360 <https://github.com/earwig/mwparserfromhell/issues/360>`_,
+  `#361 <https://github.com/earwig/mwparserfromhell/pull/361>`_)
 
 v0.7.2
 ------
