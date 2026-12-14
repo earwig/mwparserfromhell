@@ -103,7 +103,9 @@ class Wikicode(StringMixIn):
         if restrict and isinstance(node, restrict):
             return
         for code in node.__children__():
-            for child in code.nodes:
+            # Snapshot children so removing a node during ifilter/filter
+            # iteration does not skip the following sibling (#241).
+            for child in list(code.nodes):
                 sub = Wikicode._get_children(child, contexts, restrict, code)
                 yield from sub
 
@@ -158,7 +160,7 @@ class Wikicode(StringMixIn):
 
             inodes = chain(*(getter(i, n) for i, n in enumerate(self.nodes)))
         else:
-            inodes = enumerate(self.nodes)
+            inodes = enumerate(list(self.nodes))
         for i, node in inodes:
             if (forcetype is None or isinstance(node, forcetype)) and match(
                 cast(N, node)
