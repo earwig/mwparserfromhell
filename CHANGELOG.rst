@@ -7,6 +7,8 @@ v0.7.4
 Unreleased
 
 - Fix C tokenizer rejecting tags with a newline after the name. (#379)
+- Fix the pure-Python tokenizer treating some trailing punctuation as part of
+  free external links. (#378)
 
 v0.7.3
 ------

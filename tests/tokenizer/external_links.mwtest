@@ -93,13 +93,26 @@ name:   period_after
 label:  a period after a free link that is excluded
 input:  "http://example.com."
 output: [ExternalLinkOpen(brackets=False), Text(text="http://example.com"), ExternalLinkClose(), Text(text=".")]
-
 ---
 
 name:   colons_after
 label:  colons after a free link that are excluded
 input:  "http://example.com/foo:bar.:;baz!?,"
 output: [ExternalLinkOpen(brackets=False), Text(text="http://example.com/foo:bar.:;baz"), ExternalLinkClose(), Text(text="!?,")]
+
+---
+
+name:   semicolon_then_space_after
+label:  a semicolon followed by a space after a free link that is excluded
+input:  "http://example.com; foo"
+output: [ExternalLinkOpen(brackets=False), Text(text="http://example.com"), ExternalLinkClose(), Text(text="; foo")]
+
+---
+
+name:   exclamation_then_space_after
+label:  an exclamation mark followed by a space after a free link that is excluded
+input:  "http://example.com! foo"
+output: [ExternalLinkOpen(brackets=False), Text(text="http://example.com"), ExternalLinkClose(), Text(text="! foo")]
 
 ---
 
