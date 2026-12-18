@@ -1,15 +1,16 @@
 repos:
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: v0.17.6
+  rev: v0.17.7
   hooks:
   - id: ruff-check
     args: [--fix]
   - id: ruff-format
 
-- repo: https://github.com/doublify/pre-commit-clang-format
-  rev: 62302476d0da01515660132d76902359bed0f782
+- repo: https://github.com/pre-commit/mirrors-clang-format
+  rev: v23.1.5
   hooks:
   - id: clang-format
+    types_or: [c, c++]
 
 - repo: https://github.com/RobertCraigie/pyright-python
   rev: v1.1.414

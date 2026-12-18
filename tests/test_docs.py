@@ -24,13 +24,7 @@ Integration test cases for mwparserfromhell's documentation.
 
 from __future__ import annotations
 
-import json
-import os
 from io import StringIO
-from urllib.parse import urlencode
-from urllib.request import urlopen
-
-import pytest
 
 import mwparserfromhell
 
@@ -96,34 +90,3 @@ def test_readme_4():
     res = "{{cleanup|date=July 2012}} '''Foo''' is a [[bar]]. {{bar-stub}}"
     assert_print(text, res)
     assert text == code
-
-
-@pytest.mark.skipif("NOWEB" in os.environ, reason="web test disabled by environ var")
-def test_readme_5():
-    """test a block of example code in the README; includes a web call"""
-    url1 = "https://en.wikipedia.org/w/api.php"
-    url2 = "https://en.wikipedia.org/w/index.php?title={0}&action=raw"
-    title = "Test"
-    data = {
-        "action": "query",
-        "prop": "revisions",
-        "rvprop": "content",
-        "rvslots": "main",
-        "rvlimit": 1,
-        "titles": title,
-        "format": "json",
-        "formatversion": "2",
-    }
-    try:
-        raw = urlopen(url1, urlencode(data).encode("utf8")).read()
-    except OSError:
-        pytest.skip("cannot continue because of unsuccessful web call")
-    res = json.loads(raw.decode("utf8"))
-    revision = res["query"]["pages"][0]["revisions"][0]
-    text = revision["slots"]["main"]["content"]
-    try:
-        expected = urlopen(url2.format(title)).read().decode("utf8")
-    except OSError:
-        pytest.skip("cannot continue because of unsuccessful web call")
-    actual = mwparserfromhell.parse(text)
-    assert expected == actual

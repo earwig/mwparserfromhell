@@ -27,12 +27,12 @@ SOFTWARE.
 #include "tok_support.h"
 #include "tokens.h"
 
-#define DIGITS          "0123456789"
-#define HEXDIGITS       "0123456789abcdefABCDEF"
-#define ALPHANUM        "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-#define URISCHEME       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+.-"
+#define DIGITS     "0123456789"
+#define HEXDIGITS  "0123456789abcdefABCDEF"
+#define ALPHANUM   "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+#define URISCHEME  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+.-"
 
-#define MAX_BRACES      255
+#define MAX_BRACES 255
 #define MAX_ENTITY_SIZE 8
 
 typedef struct {
@@ -1403,15 +1403,16 @@ Tokenizer_handle_tag_data(Tokenizer *self, TagData *data, Py_UCS4 chunk)
 
     if (data->context & TAG_NAME) {
         first_time = !(data->context & TAG_NOTE_SPACE);
-        if (is_marker(chunk) || (Py_UNICODE_ISSPACE(chunk) && first_time)) {
+        if (Py_UNICODE_ISSPACE(chunk) && !first_time) {
+            // Any whitespace ends the name, including a newline (also a marker)
+            data->context = TAG_ATTR_READY;
+            return Tokenizer_handle_tag_space(self, data, chunk);
+        } else if (is_marker(chunk) || Py_UNICODE_ISSPACE(chunk)) {
             // Tags must start with text, not spaces
             Tokenizer_fail_route(self);
             return 0;
         } else if (first_time) {
             data->context |= TAG_NOTE_SPACE;
-        } else if (Py_UNICODE_ISSPACE(chunk)) {
-            data->context = TAG_ATTR_READY;
-            return Tokenizer_handle_tag_space(self, data, chunk);
         }
     } else if (Py_UNICODE_ISSPACE(chunk)) {
         return Tokenizer_handle_tag_space(self, data, chunk);

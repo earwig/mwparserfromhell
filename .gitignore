@@ -4,6 +4,7 @@
 *.dll
 *.egg
 *.egg-info
+.cache
 .coverage
 .eggs
 .DS_Store
