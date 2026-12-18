@@ -31,7 +31,7 @@ classifiers = [
 Repository = "https://github.com/earwig/mwparserfromhell"
 Documentation = "https://mwparserfromhell.readthedocs.io/"
 Issues = "https://github.com/earwig/mwparserfromhell/issues"
-Changelog = "https://github.com/earwig/mwparserfromhell/blob/main/CHANGELOG"
+Changelog = "https://github.com/earwig/mwparserfromhell/blob/main/CHANGELOG.rst"
 
 [dependency-groups]
 dev = [

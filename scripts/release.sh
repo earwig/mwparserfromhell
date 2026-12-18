@@ -28,24 +28,15 @@ check_git() {
 }
 
 update_changelog() {
-    filename="CHANGELOG"
+    filename="CHANGELOG.rst"
     echo -n "Updating $filename..."
-    sed -e "1s/.*/v$VERSION (released $RELEASE_DATE):/" -i "" $filename
-    echo " done."
-}
-
-update_docs_changelog() {
-    filename="docs/changelog.rst"
-    echo -n "Updating $filename..."
-    dashes=$(seq 1 $(expr ${#VERSION} + 1) | sed 's/.*/-/' | tr -d '\n')
-    previous_lineno=$(expr $(grep -n -e "^---" $filename | sed '2q;d' | cut -d ':' -f 1) - 1)
-    previous_version=$(sed $previous_lineno'q;d' $filename)
-    sed \
-        -e "4s/.*/v$VERSION/" \
-        -e "5s/.*/$dashes/" \
-        -e "7s/.*/\`Released $RELEASE_DATE <https:\/\/github.com\/earwig\/mwparserfromhell\/tree\/v$VERSION>\`_/" \
-        -e "8s/.*/(\`changes <https:\/\/github.com\/earwig\/mwparserfromhell\/compare\/$previous_version...v$VERSION>\`__):/" \
-        -i "" $filename
+    if [[ "$(sed -n '7p' "$filename")" != "Unreleased" ]]; then
+        echo "Expected an unreleased section in $filename."
+        exit 1
+    fi
+    heading="v$VERSION"
+    sed -i "" -e "4s/.*/$heading/" -e "5s/.*/${heading//?/-}/" \
+        -e "7s/Unreleased/Released $RELEASE_DATE/" "$filename"
     echo " done."
 }
 
@@ -126,7 +117,6 @@ cd "$SCRIPT_DIR/.."
 
 check_git
 update_changelog
-update_docs_changelog
 do_git_stuff
 post_release
 test_release
