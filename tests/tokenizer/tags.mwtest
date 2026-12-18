@@ -82,27 +82,6 @@ output: [TagOpenOpen(), Text(text="ref"), TagAttrStart(pad_first=" ", pad_before
 
 ---
 
-name:   newline_after_name
-label:  a newline between the tag name and an attribute
-input:  "<ref\nname="foo">bar</ref>"
-output: [TagOpenOpen(), Text(text="ref"), TagAttrStart(pad_first="\n", pad_before_eq="", pad_after_eq=""), Text(text="name"), TagAttrEquals(), TagAttrQuote(char="\""), Text(text="foo"), TagCloseOpen(padding=""), Text(text="bar"), TagOpenClose(), Text(text="ref"), TagCloseClose()]
-
----
-
-name:   newline_padded_open
-label:  a newline as the padding in the open tag
-input:  "<ref\n></ref>"
-output: [TagOpenOpen(), Text(text="ref"), TagCloseOpen(padding="\n"), TagOpenClose(), Text(text="ref"), TagCloseClose()]
-
----
-
-name:   newline_padded_selfclosing
-label:  a newline as the padding in a self-closing tag
-input:  "<br\n/>"
-output: [TagOpenOpen(), Text(text="br"), TagCloseSelfclose(padding="\n")]
-
----
-
 name:   attribute_selfclosing
 label:  a self-closing tag with a single attribute
 input:  "<ref name/>"
@@ -121,6 +100,27 @@ name:   attribute_selfclosing_value_quoted
 label:  a self-closing tag with a single quoted attribute
 input:  "<ref name="foo"/>"
 output: [TagOpenOpen(), Text(text="ref"), TagAttrStart(pad_first=" ", pad_before_eq="", pad_after_eq=""), Text(text="name"), TagAttrEquals(), TagAttrQuote(char="\""), Text(text="foo"), TagCloseSelfclose(padding="")]
+
+---
+
+name:   newline_after_name
+label:  a newline between the tag name and an attribute
+input:  "<ref\nname="foo">bar</ref>"
+output: [TagOpenOpen(), Text(text="ref"), TagAttrStart(pad_first="\n", pad_before_eq="", pad_after_eq=""), Text(text="name"), TagAttrEquals(), TagAttrQuote(char="\""), Text(text="foo"), TagCloseOpen(padding=""), Text(text="bar"), TagOpenClose(), Text(text="ref"), TagCloseClose()]
+
+---
+
+name:   newline_padded_open
+label:  a newline as the padding in the open tag
+input:  "<ref\n></ref>"
+output: [TagOpenOpen(), Text(text="ref"), TagCloseOpen(padding="\n"), TagOpenClose(), Text(text="ref"), TagCloseClose()]
+
+---
+
+name:   newline_padded_selfclosing
+label:  a newline as the padding in a self-closing tag
+input:  "<br\n/>"
+output: [TagOpenOpen(), Text(text="br"), TagCloseSelfclose(padding="\n")]
 
 ---
 
