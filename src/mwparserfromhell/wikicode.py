@@ -968,6 +968,8 @@ class Wikicode(StringMixIn):
         :class:`.Heading` object will be included; otherwise, this is skipped.
         """
         title_matcher = self._build_matcher(matches, flags)
+        if levels is not None:
+            levels = set(levels)
 
         def matcher(heading):
             return title_matcher(heading.title) and (

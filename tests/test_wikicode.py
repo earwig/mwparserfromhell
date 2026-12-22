@@ -563,6 +563,7 @@ def test_get_sections():
         levels=(2, 3), flat=True
     )
     assert [] == page3.get_sections(levels=[0])
+    assert [p4_IA, p4_IB, p4_IIIA] == page4.get_sections(levels=(n for n in [3]))
     assert ["", "====Gnidaeh====\n"] == page3.get_sections(
         levels=[4], include_lead=True
     )
