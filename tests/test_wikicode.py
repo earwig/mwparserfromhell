@@ -515,6 +515,40 @@ def test_filter_family():
     assert ["{{foo}}", "{{foo|{{bar}}}}"] == actual2
 
 
+@pytest.mark.parametrize(
+    ("wikitext", "expected"),
+    [
+        ("{{foo}}{{bar}}{{baz}}{{boo}}", ""),
+        ("[[{{foo}}{{bar}}{{baz}}{{boo}}]]", "[[]]"),
+        ("<b>{{foo}}{{bar}}</b>", "<b></b>"),
+    ],
+)
+def test_ifilter_remove_nested_siblings(wikitext, expected):
+    """Removing nodes during ifilter must not skip nested siblings (#241)."""
+    code = parse(wikitext)
+    for node in code.ifilter_templates():
+        code.remove(node)
+    assert expected == str(code)
+
+
+def test_ifilter_remove_non_recursive():
+    """Removing nodes during a non-recursive ifilter must not skip siblings."""
+    code = parse("{{foo}}{{bar}}{{baz}}")
+    for node in code.ifilter_templates(recursive=False):
+        code.remove(node)
+    assert "" == str(code)
+
+
+def test_ifilter_remove_siblings_inside_template_param():
+    """Sibling templates inside a parameter are all removed (#241)."""
+    code = parse("{{a|x={{b}}{{c}}}}")
+    for node in code.ifilter_templates():
+        if str(node.name).strip() == "a":
+            continue
+        code.remove(node)
+    assert "{{a|x=}}" == str(code)
+
+
 def test_get_sections():
     """test Wikicode.get_sections()"""
     page1 = parse("")
