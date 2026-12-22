@@ -10,6 +10,8 @@ Unreleased
 - Fix the pure-Python tokenizer treating some trailing punctuation as part of
   free external links. (#378)
 - Fix C tokenizer allowing double quotes in tag names, like ``<ref"/>``. (#381)
+- Fix editing a section from ``Wikicode.get_sections()`` causing the sections next
+  to it to gain or lose nodes, which could corrupt the page in later edits. (#384)
 
 v0.7.3
 ------

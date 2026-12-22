@@ -46,7 +46,10 @@ class ListProxy(_SliceNormalizerMixIn, list):
         return (ListProxy, (self._parent, self._sliceinfo), ())
 
     def __setstate__(self, state: tuple) -> None:
-        # Reregister with the parent
+        self._register()
+
+    def _register(self):
+        """Have the parent keep our slice info up to date."""
         child_ref = weakref.ref(self, self._parent._delete_child)
         self._parent._children[id(child_ref)] = (child_ref, self._sliceinfo)
 
@@ -104,7 +107,7 @@ class ListProxy(_SliceNormalizerMixIn, list):
             keystart = min(self._start + key.start, self._stop)
             keystop = min(self._start + key.stop, self._stop)
             adjusted = slice(keystart, keystop, key.step)
-            self._parent[adjusted] = item
+            self._parent._set_slice(adjusted, item, self._sliceinfo)
         else:
             length = len(self)
             if key < 0:
@@ -186,7 +189,7 @@ class ListProxy(_SliceNormalizerMixIn, list):
 
     @inheritdoc
     def append(self, item):
-        self._parent.insert(self._stop, item)
+        self.extend([item])
 
     @inheritdoc
     def count(self, item):
@@ -202,13 +205,13 @@ class ListProxy(_SliceNormalizerMixIn, list):
 
     @inheritdoc
     def extend(self, item):
-        self._parent[self._stop : self._stop] = item
+        end = slice(self._stop, self._stop)
+        self._parent._set_slice(end, item, self._sliceinfo)
 
     @inheritdoc
     def insert(self, index, item):
-        if index < 0:
-            index = len(self) + index
-        self._parent.insert(self._start + index, item)
+        index = slice(index, None).indices(len(self))[0]
+        self[index:index] = [item]
 
     @inheritdoc
     def pop(self, index=None):
