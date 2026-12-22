@@ -10,6 +10,7 @@ Unreleased
 - Fix the pure-Python tokenizer treating some trailing punctuation as part of
   free external links. (#378)
 - Fix C tokenizer allowing double quotes in tag names, like ``<ref"/>``. (#381)
+- Fix ``Wikicode.get_sections()`` returning only the first section when ``levels`` is a generator. (#383)
 
 v0.7.3
 ------
