@@ -21,6 +21,7 @@
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from typing import Any
 from weakref import ref
 
@@ -77,30 +78,21 @@ class SmartList(list, _SliceNormalizerMixIn):
         if not isinstance(key, slice):
             super().__setitem__(key, item)
             return
-        item = list(item)
-        super().__setitem__(key, item)
-        key = self._normalize_slice(key, clamp=True)
-        diff = len(item) + (key.start - key.stop) // key.step
-        if not diff:
-            return
-        for child, (start, stop, _step) in self._children.values():
-            if start > key.stop:
-                self._children[id(child)][1][0] += diff
-            if stop is not None and stop >= key.stop:
-                self._children[id(child)][1][1] += diff
+        self._set_slice(key, item)
 
     def __delitem__(self, key):
+        size = len(self)
         super().__delitem__(key)
-        if isinstance(key, slice):
-            key = self._normalize_slice(key, clamp=True)
-        else:
-            key = slice(key, key + 1, 1)
-        diff = (key.stop - key.start) // key.step
-        for child, (start, stop, _step) in self._children.values():
-            if start > key.start:
-                self._children[id(child)][1][0] -= diff
-            if stop is not None and stop >= key.stop:
-                self._children[id(child)][1][1] -= diff
+        removed = range(size)[key]
+        if isinstance(removed, int):
+            removed = range(removed, removed + 1)
+        elif removed.step < 0:
+            removed = removed[::-1]
+        for _, info in self._children.values():
+            # Move each index back by the number of items removed before it
+            info[0] -= bisect_left(removed, info[0])
+            if info[1] is not None:
+                info[1] -= bisect_left(removed, info[1])
 
     def __add__(self, other):
         return SmartList(list(self) + other)
@@ -112,16 +104,52 @@ class SmartList(list, _SliceNormalizerMixIn):
         self.extend(other)
         return self
 
+    def _set_slice(self, key, item, source=None):
+        """Replace the slice *key* with *item* and update our children.
+
+        *source* is the slice info of the child that is making the change, if
+        any. Items that a child adds at its own start or end belong to it, and
+        not to the children next to it.
+        """
+        item = list(item)
+        size = len(self)
+        start, stop, step = key.indices(size)
+        super().__setitem__(key, item)
+        if step != 1:  # Extended slices can't change the size of the list
+            return
+        stop = max(start, stop)
+        new_stop = start + len(item)
+
+        inserting = start == stop
+        appending = prepending = False
+        if source is not None and inserting:
+            appending = start == (size if source[1] is None else source[1])
+            prepending = start == source[0] and not appending
+
+        def move(index, move_if_at_start):
+            if index < start or (index == start and not move_if_at_start):
+                return index
+            if index < stop:  # The item at this index was replaced
+                return min(index, new_stop)
+            return index + new_stop - stop
+
+        for _, info in self._children.values():
+            is_other = info is not source
+            info[0] = move(info[0], appending and is_other)
+            if info[1] is not None:
+                info[1] = move(info[1], inserting and not (prepending and is_other))
+
     def _delete_child(self, child_ref):
         """Remove a child reference that is about to be garbage-collected."""
         del self._children[id(child_ref)]
 
     def _detach_children(self):
         """Remove all children and give them independent parent copies."""
-        children = [val[0] for val in self._children.values()]
-        for child in children:
-            child()._parent = list(self)
+        children = [val[0]() for val in self._children.values()]
         self._children.clear()
+        for child in children:
+            child._parent = SmartList(self)
+            child._register()
 
     @inheritdoc
     def append(self, item):

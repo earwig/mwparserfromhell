@@ -614,6 +614,51 @@ def test_get_sections():
     assert "X\n== Foo ==\nBarf {{Haha}}\n== Baz ==\nBuzz" == page5
 
 
+def test_edit_sections():
+    """make sure editing one section doesn't affect the sections next to it"""
+    text = "Foo\n== A ==\nFoo a\n== B ==\nFoo b\n"
+
+    page = parse(text)
+    for section in page.get_sections():
+        section.replace("Foo", "[[Foo]]")
+    assert "[[Foo]]\n== A ==\n[[Foo]] a\n== B ==\n[[Foo]] b\n" == page
+
+    page = parse(text)
+    lead, sec_a, sec_b = page.get_sections()
+    lead.append("{{x}}\n")
+    sec_a.append("{{y}}\n")
+    assert "Foo\n{{x}}\n" == lead
+    assert "== A ==\nFoo a\n{{y}}\n" == sec_a
+    assert "== B ==\nFoo b\n" == sec_b
+    page.replace(sec_a, "== C ==\n{{z}}\n")
+    assert "== C ==\n{{z}}\n" == sec_a
+    page.remove(sec_b)
+    assert "Foo\n{{x}}\n== C ==\n{{z}}\n" == page
+
+    page = parse(text)
+    lead, sec_a, sec_b = page.get_sections()
+    page.insert_before(sec_b, "{{x}}\n")
+    page.insert_after(sec_a, "{{y}}\n")
+    page.remove(sec_a)
+    assert "Foo\n{{x}}\n== B ==\nFoo b\n" == page
+
+    # Replace the last (or only) node of a section
+    page = parse(text)
+    lead, sec_a, sec_b = page.get_sections()
+    page.replace(lead.get(0), "{{x}}\n")
+    page.replace("\nFoo a\n", "{{y}}{{z}}\n")
+    assert "{{x}}\n" == lead
+    assert "== A =={{y}}{{z}}\n" == sec_a
+    assert "== B ==\nFoo b\n" == sec_b
+
+    # Add a lead to a page without one
+    page = parse("== A ==\na\n")
+    lead, sec_a = page.get_sections()
+    lead.append("Lead\n")
+    page.replace(sec_a, "== B ==\nb\n")
+    assert "Lead\n== B ==\nb\n" == page
+
+
 def test_strip_code():
     """test Wikicode.strip_code()"""
     # Since individual nodes have test cases for their __strip__ methods,

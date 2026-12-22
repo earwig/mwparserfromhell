@@ -505,15 +505,11 @@ class Wikicode(StringMixIn):
         """
         if isinstance(obj, (Node, Wikicode)):
             context, index = self._do_strong_search(obj, recursive)
-            for _ in range(index.start, index.stop):
-                context.nodes.pop(index.start)
-            context.insert(index.start, value)
+            context.nodes[index] = parse_anything(value).nodes
         else:
             for exact, context, index in self._do_weak_search(obj, recursive):
                 if exact:
-                    for _ in range(index.start, index.stop):
-                        context.nodes.pop(index.start)
-                    context.insert(index.start, value)
+                    context.nodes[index] = parse_anything(value).nodes
                 else:
                     self._slice_replace(context, index, str(obj), str(value))
 

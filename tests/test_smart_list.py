@@ -438,6 +438,103 @@ def test_influence():
     assert 0 == len(parent._children)
 
 
+def _make_siblings():
+    """Return a parent and three adjacent children, plus one that spans two."""
+    parent = SmartList([0, 1, 2, 3, 4, 5])
+    return parent, parent[:2], parent[2:4], parent[4:], parent[2:]
+
+
+def test_influence_siblings():
+    """make sure changing the size of a child doesn't affect its neighbors"""
+    # Replacing a whole child with a longer or shorter list
+    parent, child1, child2, child3, outer = _make_siblings()
+    child1[:] = [10, 11, 12]
+    child2[:] = [20]
+    assert [10, 11, 12, 20, 4, 5] == parent
+    assert [10, 11, 12] == child1
+    assert [20] == child2
+    assert [4, 5] == child3
+    assert [20, 4, 5] == outer
+
+    # Adding to the end of a child
+    parent, child1, child2, child3, outer = _make_siblings()
+    child1.append(10)
+    child2.extend([20, 21])
+    child2.insert(4, 22)
+    assert [0, 1, 10, 2, 3, 20, 21, 22, 4, 5] == parent
+    assert [0, 1, 10] == child1
+    assert [2, 3, 20, 21, 22] == child2
+    assert [4, 5] == child3
+    assert [2, 3, 20, 21, 22, 4, 5] == outer
+
+    # Adding to the start of a child
+    parent, child1, child2, child3, outer = _make_siblings()
+    child3.insert(0, 40)
+    child2[0:0] = [20, 21]
+    assert [0, 1, 20, 21, 2, 3, 40, 4, 5] == parent
+    assert [0, 1] == child1
+    assert [20, 21, 2, 3] == child2
+    assert [40, 4, 5] == child3
+    assert [20, 21, 2, 3, 40, 4, 5] == outer
+
+    # Inserting out of range, which is the same as adding to the start or end
+    parent, child1, child2, child3, outer = _make_siblings()
+    child2.insert(-100, 20)
+    child2.insert(100, 21)
+    assert [0, 1, 20, 2, 3, 21, 4, 5] == parent
+    assert [0, 1] == child1
+    assert [20, 2, 3, 21] == child2
+    assert [4, 5] == child3
+
+    # Emptying a child, then filling it again
+    parent, child1, child2, child3, outer = _make_siblings()
+    del child2[:]
+    assert [] == child2
+    child2.append(20)
+    assert [0, 1, 20, 4, 5] == parent
+    assert [20] == child2
+    assert [4, 5] == child3
+
+
+def test_influence_overlap():
+    """make sure children are kept in sync by changes that cross their edges"""
+    parent, child1, child2, child3, outer = _make_siblings()
+    del parent[1:3]
+    assert [0, 3, 4, 5] == parent
+    assert [0] == child1
+    assert [3] == child2
+    assert [4, 5] == child3
+    assert [3, 4, 5] == outer
+
+    parent, child1, child2, child3, outer = _make_siblings()
+    parent[1:3] = [10]
+    assert [0, 10, 3, 4, 5] == parent
+    assert [0, 10] == child1
+    assert [3] == child2
+    assert [4, 5] == child3
+
+    parent, child1, child2, child3, outer = _make_siblings()
+    assert 5 == parent.pop(-1)
+    del parent[-4]
+    assert [0, 2, 3, 4] == parent
+    assert [0] == child1
+    assert [2, 3] == child2
+    assert [4] == child3
+    assert [2, 3, 4] == outer
+
+
+def test_influence_detached():
+    """make sure children can be changed after they are detached"""
+    parent, child1, child2, child3, _ = _make_siblings()
+    parent.reverse()
+    child2.append(20)
+    child2.insert(0, 21)
+    assert [21, 2, 3, 20] == child2
+    assert [0, 1] == child1
+    assert [4, 5] == child3
+    assert [5, 4, 3, 2, 1, 0] == parent
+
+
 @pytest.mark.parametrize("protocol", list(range(pickle.HIGHEST_PROTOCOL + 1)))
 def test_pickling(protocol: int):
     """test SmartList objects behave properly when pickling"""
