@@ -10,6 +10,7 @@ Unreleased
 - Fix the pure-Python tokenizer treating some trailing punctuation as part of
   free external links. (#378)
 - Fix C tokenizer allowing double quotes in tag names, like ``<ref"/>``. (#381)
+- Fix ``Template.add()`` ignoring ``before`` and ``after`` when the parameter has an empty value. (#382)
 
 v0.7.3
 ------
