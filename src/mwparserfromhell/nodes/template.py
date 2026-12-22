@@ -177,6 +177,33 @@ class Template(Node):
                 if not param.showkey:
                     param.showkey = True
 
+    def _needs_shown_key(
+        self,
+        number: int,
+        before: Parameter | str | None,
+        after: Parameter | str | None,
+    ) -> bool:
+        """Return whether parameter *number* needs a visible key when added here.
+
+        Parameters with hidden keys are numbered by their position. If one with
+        a lower number would follow the new parameter, hiding the new key too
+        would swap their numbers.
+        """
+        anchor = after if before is None else before
+        if anchor is None:
+            return False
+        if not isinstance(anchor, Parameter):
+            anchor = self.get(anchor, None)
+        if anchor is None or anchor not in self.params:
+            return False  # add() will raise an error
+        i = self.params.index(anchor)
+        if before is None:
+            i += 1
+        return any(
+            not param.showkey and int(str(param.name)) < number
+            for param in self.params[i:]
+        )
+
     def _remove_exact(self, needle: Parameter, keep_field: bool) -> None:
         """Remove a specific parameter, *needle*, from the template."""
         for i, param in enumerate(self.params):
@@ -335,7 +362,7 @@ class Template(Node):
                         int_keys.add(int(str(param.name)))
                 expected = min(set(range(1, len(int_keys) + 2)) - int_keys)
                 if expected == int_name:
-                    showkey = False
+                    showkey = self._needs_shown_key(int_name, before, after)
                 else:
                     showkey = True
             else:
