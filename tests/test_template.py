@@ -422,6 +422,29 @@ def test_update():
     assert "{{a\n|b =f|d = e}}" == node3
 
 
+@pytest.mark.parametrize(
+    "position, expected",
+    [
+        ({"before": "1"}, "{{a|3=new|b|x=y|c}}"),
+        ({"before": "x"}, "{{a|b|3=new|x=y|c}}"),
+        ({"after": "1"}, "{{a|b|3=new|x=y|c}}"),
+        ({"after": "x"}, "{{a|b|x=y|3=new|c}}"),
+        ({"before": "2"}, "{{a|b|x=y|3=new|c}}"),
+        ({"after": "2"}, "{{a|b|x=y|c|new}}"),
+        ({}, "{{a|b|x=y|c|new}}"),
+    ],
+)
+def test_add_hidden_key_position(position, expected):
+    """test that Template.add() keeps the numbers of parameters with hidden keys"""
+    node = Template(wraptext("a"), [pgenh("1", "b"), pgens("x", "y"), pgenh("2", "c")])
+    node.add("3", "new", **position)
+    assert expected == node
+    reparsed = parse(str(node)).filter_templates()[0]
+    assert "b" == reparsed.get("1").value
+    assert "c" == reparsed.get("2").value
+    assert "new" == reparsed.get("3").value
+
+
 def test_remove():
     """test Template.remove()"""
     node1 = Template(wraptext("foobar"))
