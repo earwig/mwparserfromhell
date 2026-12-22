@@ -9,6 +9,8 @@ Unreleased
 - Fix C tokenizer rejecting tags with a newline after the name. (#379)
 - Fix the pure-Python tokenizer treating some trailing punctuation as part of
   free external links. (#378)
+- Fix the C tokenizer accepting a double quote in a tag name, such as
+  ``<ref"/>``, which the pure-Python tokenizer treats as text.
 
 v0.7.3
 ------

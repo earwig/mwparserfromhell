@@ -229,6 +229,20 @@ output: [Text(text="<"), TemplateOpen(), Text(text="foo"), TemplateClose(), Text
 
 ---
 
+name:   invalid_quote_begin_selfclosing
+label:  invalid tag: a quote at the beginning of a self-closing tag name
+input:  "<"ref/>"
+output: [Text(text="<\"ref/>")]
+
+---
+
+name:   invalid_quote_end_selfclosing
+label:  invalid tag: a quote at the end of a self-closing tag name
+input:  "<ref"/>"
+output: [Text(text="<ref\"/>")]
+
+---
+
 name:   unclosed_quote
 label:  a quoted attribute that is never closed
 input:  "<span style="foobar>stuff</span>"
