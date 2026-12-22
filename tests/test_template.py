@@ -355,6 +355,12 @@ def test_add():
     )
     node43.add("new_param", "value", after="d")
     node44.add("new_param", "value", after="f")
+    node45p = pgenh("1", "")
+    node45 = Template(wraptext("a"), [node45p, pgenh("2", "b")])
+    node46p = pgenh("1", "")
+    node46 = Template(wraptext("a"), [node46p, pgenh("2", "b")])
+    node45.add("c", "d", before=node45p)
+    node46.add("c", "d", after=node46p)
 
     assert "{{a|b=c|d|e=f}}" == node1
     assert "{{a|b=c|d|g}}" == node2
@@ -405,6 +411,8 @@ def test_add():
     assert "{{a|b=hello  \n}}" == node42
     assert "{{a|b=c|d=e|new_param=value|f=g}}" == node43
     assert "{{a|b=c|d=e|f=g|new_param=value}}" == node44
+    assert "{{a|c=d||b}}" == node45
+    assert "{{a||c=d|b}}" == node46
 
 
 def test_update():

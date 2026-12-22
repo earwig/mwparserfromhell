@@ -350,12 +350,12 @@ class Template(Node):
             value = parse_anything([before_v, value, after_v])
 
         param = Parameter(name, value, showkey)
-        if before:
+        if before is not None:
             assert after is None, "Cannot set a value for both 'before' and 'after'"
             if not isinstance(before, Parameter):
                 before = self.get(before)
             self.params.insert(self.params.index(before), param)
-        elif after:
+        elif after is not None:
             if not isinstance(after, Parameter):
                 after = self.get(after)
             self.params.insert(self.params.index(after) + 1, param)
